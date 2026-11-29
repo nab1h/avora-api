@@ -1,4 +1,4 @@
-<?php
+ <?php
 
 use App\Http\Controllers\Admin\SeoPageController;
 use App\Http\Controllers\Admin\SiteScriptController;
