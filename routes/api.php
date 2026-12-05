@@ -1,10 +1,11 @@
  <?php
 
-use App\Http\Controllers\Admin\SeoPageController;
-use App\Http\Controllers\Admin\SiteScriptController;
-use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
-use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\AnalyticsDashboardController;
+use App\Http\Controllers\Admin\ContentController as AdminContentController;
+use App\Http\Controllers\Admin\SeoPageController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
+use App\Http\Controllers\Admin\SiteScriptController;
+use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\GalleryController;
@@ -18,12 +19,19 @@ use App\Http\Controllers\Api\SocialPlatformController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\UserPermissionController;
 use App\Http\Controllers\Api\UserRoleController;
-use App\Http\Controllers\Api\AnalyticsController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\SeoController;
-use App\Http\Controllers\PublicSiteScriptController;
 use App\Http\Controllers\ContentController;
+use App\Http\Controllers\PublicSiteScriptController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
+
+// articles
+// ===========================================================================
+use App\Http\Controllers\Api\ArticleController as PublicArticleController;
+use App\Http\Controllers\Api\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\Api\Admin\ArticleMediaController;
+use App\Http\Controllers\Api\CategoryController;
+// ===========================================================================
 
 // Dashboard
 
@@ -144,7 +152,6 @@ Route::middleware(['auth:sanctum', 'permission:manage-settings'])->prefix('admin
     Route::apiResource('seo-pages', SeoPageController::class);
 });
 
-
 Route::middleware(['auth:sanctum', 'permission:manage-settings'])->prefix('admin')->group(function () {
     Route::get('/contents/pages', [AdminContentController::class, 'pages']);
     Route::post('/contents', [AdminContentController::class, 'store']);
@@ -158,10 +165,10 @@ Route::middleware(['auth:sanctum', 'permission:manage-settings'])->prefix('admin
     Route::apiResource('site-scripts', SiteScriptController::class);
 });
 
-Route::get('/site-scripts/public',[PublicSiteScriptController::class, 'index']);
+Route::get('/site-scripts/public', [PublicSiteScriptController::class, 'index']);
 
 // Analytics Events
-Route::post('/analytics/events', [AnalyticsController::class,'store',])->middleware('throttle:30,1');
+Route::post('/analytics/events', [AnalyticsController::class, 'store'])->middleware('throttle:30,1');
 
 Route::middleware(['auth:sanctum', 'permission:manage-settings'])
     ->prefix('admin')
@@ -171,3 +178,21 @@ Route::middleware(['auth:sanctum', 'permission:manage-settings'])
             [AnalyticsDashboardController::class, 'index']
         );
     });
+
+// articles
+// ===========================================================================
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/articles', [PublicArticleController::class, 'index']);
+Route::get('/articles/{slug}', [PublicArticleController::class, 'show']);
+// ===========================================================================
+
+Route::middleware(['auth:sanctum', 'permission:manage-settings'])->prefix('admin')->group(function () {
+    Route::post('/articles/upload-image', [ArticleMediaController::class, 'upload']);
+    Route::get('/articles/trashed', [AdminArticleController::class, 'trashed']);
+    Route::post('/articles/{id}/restore', [AdminArticleController::class, 'restore']);
+    Route::delete('/articles/{id}/force', [AdminArticleController::class, 'forceDelete']);
+
+    Route::apiResource('/articles', AdminArticleController::class);
+
+    
+});
